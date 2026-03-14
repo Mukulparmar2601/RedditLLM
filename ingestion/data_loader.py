@@ -82,6 +82,36 @@ class RedditDataLoader:
             "college", "GradSchool", "languagelearning",
             "learnmath", "AskAcademia",
         ],
+        "car|drive|vehicle|engine|mechanic|tire": [
+            "cars", "MechanicAdvice", "Cartalk", "whatcarshouldIbuy",
+        ],
+        "dog|cat|pet|puppy|kitten|animal|vet": [
+            "dogs", "cats", "pets", "AskVet",
+        ],
+        "music|guitar|piano|song|band|album|instrument": [
+            "Music", "Guitar", "piano", "WeAreTheMusicMakers",
+        ],
+        "photo|camera|lens|portrait|landscape": [
+            "photography", "cameras", "AskPhotography",
+        ],
+        "garden|plant|flower|soil|grow|seed": [
+            "gardening", "plants", "houseplants",
+        ],
+        "legal|law|lawyer|sue|court|rights|contract": [
+            "legaladvice", "law",
+        ],
+        "math|calculus|algebra|statistics|probability": [
+            "math", "learnmath", "statistics",
+        ],
+        "parent|baby|child|toddler|pregnancy|kid": [
+            "Parenting", "beyondthebump", "daddit", "Mommit",
+        ],
+        "move|relocate|apartment|rent|lease|landlord": [
+            "moving", "ApartmentHacking", "landlord",
+        ],
+        "anxiety|depression|therapy|therapist|stress|lonely": [
+            "mentalhealth", "anxiety", "depression",
+        ],
     }
 
     def _api_search(self, query, limit=100, subreddit="learnpython"):
