@@ -2,7 +2,10 @@
 
 A RAG system that pulls answers from Reddit and combines them into a single response using a fine-tuned LLM. You ask a question, it searches Reddit via the Arctic Shift archive, finds the most relevant community answers, and synthesizes them into one coherent reply with source citations.
 
-[Trained LoRA Adapter](https://huggingface.co/Mukul2601/redditllm-mistral-lora)
+[Trained LoRA Adapter](https://huggingface.co/Mukul2601/redditllm-mistral-lora) | 
+[Live Demo](https://huggingface.co/spaces/Mukul2601/redditllm)
+
+> The live demo runs on HuggingFace's free CPU tier using base Mistral without the LoRA adapter, so responses are slower and less refined than the full GPU version. For the best results, run the Kaggle notebook with the trained LoRA loaded.
 
 ## What it does
 
@@ -65,7 +68,7 @@ Tested on 8 questions across different topics.
 | Metric | Value |
 |---|---|
 | Avg answer length | Around 150 words |
-| Avg generation time | 30 seconds on T4 |
+| Avg generation time | 3-4 seconds on T4 |
 | Empty answer rate | Under 5 percent |
 | Unique subreddits per answer | 4 or more |
 
