@@ -65,7 +65,7 @@ Tested on 8 questions across different topics.
 | Metric | Value |
 |---|---|
 | Avg answer length | Around 150 words |
-| Avg generation time | 3-4 seconds on T4 |
+| Avg generation time | 30 seconds on T4 |
 | Empty answer rate | Under 5 percent |
 | Unique subreddits per answer | 4 or more |
 
