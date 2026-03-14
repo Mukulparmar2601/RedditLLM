@@ -7,6 +7,7 @@ from loguru import logger
 
 #ARCTIC SHIFT API CLIENT
 
+
 class RedditDataLoader:
     """
     Loads Reddit data from Arctic Shift's free API.
@@ -82,8 +83,110 @@ class RedditDataLoader:
             "college", "GradSchool", "languagelearning",
             "learnmath", "AskAcademia",
         ],
+        "car|drive|vehicle|engine|mechanic|tire": [
+            "cars", "MechanicAdvice", "Cartalk", "whatcarshouldIbuy",
+        ],
+        "dog|cat|pet|puppy|kitten|animal|vet": [
+            "dogs", "cats", "pets", "AskVet",
+        ],
+        "music|guitar|piano|song|band|album|instrument": [
+            "Music", "Guitar", "piano", "WeAreTheMusicMakers",
+        ],
+        "photo|camera|lens|portrait|landscape": [
+            "photography", "cameras", "AskPhotography",
+        ],
+        "garden|plant|flower|soil|grow|seed": [
+            "gardening", "plants", "houseplants",
+        ],
+        "legal|law|lawyer|sue|court|rights|contract": [
+            "legaladvice", "law",
+        ],
+        "math|calculus|algebra|statistics|probability": [
+            "math", "learnmath", "statistics",
+        ],
+        "parent|baby|child|toddler|pregnancy|kid": [
+            "Parenting", "beyondthebump", "daddit", "Mommit",
+        ],
+        "move|relocate|apartment|rent|lease|landlord": [
+            "moving", "ApartmentHacking", "landlord",
+        ],
+        "anxiety|depression|therapy|therapist|stress|lonely": [
+            "mentalhealth", "anxiety", "depression",
+        ],
+        "coffee|tea|espresso|brew|cafe|latte|caffeine": [
+            "Coffee", "espresso", "cafe", "tea",
+        ],
+        "car|drive|vehicle|engine|mechanic|tire|motor": [
+            "cars", "MechanicAdvice", "Cartalk", "whatcarshouldIbuy",
+        ],
+        "dog|cat|pet|puppy|kitten|animal|vet": [
+            "dogs", "cats", "pets", "AskVet",
+        ],
+        "guitar|piano|song|band|album|instrument|singing": [
+            "Music", "Guitar", "piano", "WeAreTheMusicMakers", "singing",
+        ],
+        "photo|camera|lens|portrait|landscape": [
+            "photography", "cameras", "AskPhotography",
+        ],
+        "garden|plant|flower|soil|grow|seed|lawn": [
+            "gardening", "plants", "houseplants", "lawncare",
+        ],
+        "legal|law|lawyer|sue|court|rights|contract": [
+            "legaladvice", "law",
+        ],
+        "parent|baby|child|toddler|pregnancy|kid|newborn": [
+            "Parenting", "beyondthebump", "daddit", "Mommit",
+        ],
+        "apartment|rent|lease|landlord|roommate|housing": [
+            "ApartmentHacking", "landlord", "housing",
+        ],
+        "anxiety|depression|therapy|therapist|stress|lonely|mental": [
+            "mentalhealth", "anxiety", "depression",
+        ],
+        "phone|android|iphone|samsung|pixel|smartphone": [
+            "Android", "iphone", "smartphones",
+        ],
+        "movie|film|show|tv|series|netflix|watch|cinema": [
+            "movies", "television", "MovieSuggestions", "NetflixBestOf",
+        ],
+        "india|delhi|mumbai|bangalore|hyderabad|chennai|pune|kolkata|gurugram|gurgaon|noida": [
+            "india", "IndiaTravel", "bangalore", "mumbai", "delhi",
+            "hyderabad", "chennai", "pune", "kolkata", "gurgaon",
+        ],
+        "usa|america|new york|california|texas|florida|chicago|boston": [
+            "AskAnAmerican", "usa", "nyc", "california", "texas",
+        ],
+        "uk|london|england|british|scotland": [
+            "AskUK", "london", "unitedkingdom",
+        ],
+        "crypto|bitcoin|ethereum|blockchain|nft|defi": [
+            "CryptoCurrency", "Bitcoin", "ethereum",
+        ],
+        "startup|founder|business|entrepreneur|side hustle|freelance": [
+            "startups", "entrepreneur", "smallbusiness", "freelance",
+        ],
+        "resume|interview|hire|job search|career change": [
+            "resumes", "jobs", "careerguidance", "cscareerquestions",
+        ],
+        "sleep|insomnia|nap|rest|tired|fatigue": [
+            "sleep", "insomnia", "HealthyLiving",
+        ],
+        "fashion|clothes|style|outfit|shoes|sneaker": [
+            "malefashionadvice", "femalefashionadvice", "Sneakers",
+        ],
+        "skincare|acne|sunscreen|moisturizer|skin": [
+            "SkincareAddiction", "acne",
+        ],
+        "hair|haircut|haircare|balding|shampoo": [
+            "Hair", "HaircareScience", "malehairadvice",
+        ],
+        "wine|beer|whiskey|cocktail|alcohol|drink": [
+            "wine", "beer", "whiskey", "cocktails",
+        ],
+        "yoga|meditation|mindfulness|breathe": [
+            "yoga", "Meditation", "mindfulness",
+        ],
     }
-
     def _api_search(self, query, limit=100, subreddit="learnpython"):
         """Search posts in a SINGLE subreddit by title."""
         self._rate_limit()
@@ -126,26 +229,38 @@ class RedditDataLoader:
             return []
 
     def _discover_subreddits(self, query):
-        """Dynamically find relevant subreddits for any query."""
         self._rate_limit()
         try:
-            response = requests.get(
-                f"{self.BASE_URL}/subreddits/search",
-                params={"query": query, "limit": 10},
-                timeout=30
-            )
-            response.raise_for_status()
-            data = response.json().get("data", None)
-            if data:
-                discovered = [s.get("display_name", "") for s in data if s.get("display_name")]
-                logger.info("Discovered subreddits for '{}': {}", query[:30], discovered)
-                return discovered
-        except Exception:
-            pass
-        return []
+            # Extract key words to search as subreddit prefixes
+            stopwords = {"what", "how", "why", "when", "where", "who", "which",
+                         "is", "are", "the", "a", "to", "for", "of", "and", "or",
+                         "in", "do", "does", "best", "way", "should", "can", "i",
+                         "my", "me", "it", "this", "that", "place", "thing"}
+            words = [w for w in query.lower().split() if w not in stopwords and len(w) > 2]
+
+            discovered = []
+            for word in words[:3]:
+                response = requests.get(
+                    f"{self.BASE_URL}/subreddits/search",
+                    params={"subreddit_prefix": word, "limit": 5},
+                    timeout=30
+                )
+                response.raise_for_status()
+                data = response.json().get("data", None)
+                if data:
+                    for s in data:
+                        name = s.get("display_name", "")
+                        if name:
+                            discovered.append(name)
+                self._rate_limit()
+
+            logger.info("Discovered subreddits for '{}': {}", query[:30], discovered)
+            return discovered
+        except Exception as e:
+            logger.error("Subreddit discovery failed: {}", str(e))
+            return []
 
     def _extract_search_terms(self, query):
-        """Generate multiple search variations for better coverage."""
         stopwords = {
             "what", "how", "why", "when", "where", "who", "which",
             "is", "are", "was", "were", "do", "does", "did",
@@ -155,56 +270,72 @@ class RedditDataLoader:
             "i", "me", "my", "you", "your", "it", "its",
             "this", "that", "these", "those",
             "best", "good", "bad", "most", "really", "very",
+            "place", "way", "thing", "people",
         }
 
         words = [w for w in query.lower().split() if w not in stopwords and len(w) > 2]
 
-        search_terms = [query]  # Full question first
+        search_terms = []
 
-        # 2-3 word combinations
+        # Full query first
+        search_terms.append(query)
+
+        # All meaningful words together
         if len(words) >= 2:
-            search_terms.append(" ".join(words[:3]))
-        if len(words) >= 3:
-            search_terms.append(" ".join(words[1:4]))
+            search_terms.append(" ".join(words))
 
-        # Individual important words
-        for w in words[:3]:
-            if w not in search_terms:
+        # Pairs of consecutive words
+        for i in range(len(words) - 1):
+            pair = f"{words[i]} {words[i+1]}"
+            if pair not in search_terms:
+                search_terms.append(pair)
+
+        # Individual words ONLY if they're specific (not generic)
+        generic = {"learn", "start", "help", "make", "find", "give", "know", "need", "want"}
+        for w in words:
+            if w not in generic and w not in search_terms:
                 search_terms.append(w)
 
         return search_terms
 
     def _get_relevant_subreddits(self, query):
-        """Smart subreddit selection: keyword matching + dynamic discovery."""
         query_lower = query.lower()
         matched = []
 
-        # Step 1: Keyword-based matching 
+        # Step 1: Keyword-based matching
         for keywords, subs in self.SUBREDDIT_CATEGORIES.items():
             for keyword in keywords.split("|"):
                 if keyword in query_lower:
                     matched.extend(subs)
                     break
 
-        # Step 2: Dynamic discovery 
+        # Step 2: Dynamic discovery with full query
         discovered = self._discover_subreddits(query)
         matched.extend(discovered)
 
-        # Step 3: include general-purpose subreddits as fallback
+        # Step 3: Discover using individual keywords from the query
+        stopwords = {"what", "how", "why", "when", "where", "who", "which",
+                     "is", "are", "the", "a", "to", "for", "of", "and", "or",
+                     "in", "do", "does", "best", "way", "should", "can", "i",
+                     "my", "me", "it", "this", "that", "not", "with", "from"}
+        keywords = [w for w in query_lower.split() if w not in stopwords and len(w) > 2]
+        for kw in keywords[:2]:
+            extra = self._discover_subreddits(kw)
+            matched.extend(extra)
+
+        # Step 4: General fallbacks — searched last
         general = [
             "AskReddit", "explainlikeimfive", "NoStupidQuestions",
             "todayilearned", "LifeProTips", "YouShouldKnow",
             "answers", "TooAfraidToAsk",
         ]
 
-        # Deduplicate while preserving order
         seen = set()
         result = []
         for sub in matched + general:
             if sub and sub not in seen:
                 seen.add(sub)
                 result.append(sub)
-
         return result
 
     def search_answers(self, query, subreddits=None, max_answers=500,
@@ -216,65 +347,92 @@ class RedditDataLoader:
         subs_to_search = subreddits or self._get_relevant_subreddits(query)
         search_terms = self._extract_search_terms(query)
 
-        logger.info("Subreddits: {} | Search terms: {}",
-                    len(subs_to_search), search_terms)
+        general_subs = {
+            "askreddit", "explainlikeimfive", "nostupidquestions",
+            "todayilearned", "lifeprotips", "youshouldknow",
+            "answers", "tooafraidtoask"
+        }
 
-        for sub in subs_to_search:
+        # Split into specific and general
+        specific_subs = [s for s in subs_to_search if s.lower() not in general_subs]
+        general_list = [s for s in subs_to_search if s.lower() in general_subs]
+
+        # Search specific subreddits first
+        for sub in specific_subs:
+            if len(results) >= max_answers:
+                break
+            self._search_subreddit(sub, search_terms, results, seen_ids,
+                                    min_score, min_length, max_answers)
+
+        # Only search general subs if specific ones gave less than 20 results
+        if len(results) < 20:
+            logger.info("Only {} results from specific subs, checking general...", len(results))
+            for sub in general_list:
+                if len(results) >= max_answers:
+                    break
+                self._search_subreddit(sub, search_terms, results, seen_ids,
+                                        min_score, min_length, max_answers)
+
+        # Sort — boost specific subreddit answers
+        for r in results:
+            boost = 1.0 if r["subreddit"].lower() in general_subs else 2.0
+            r["_sort"] = r["score"] * boost
+        results.sort(key=lambda x: x["_sort"], reverse=True)
+        for r in results:
+            r.pop("_sort", None)
+
+        logger.info("Found {} answers for: '{}'", len(results), query[:50])
+        return results[:max_answers]
+
+    def _search_subreddit(self, sub, search_terms, results, seen_ids,
+                           min_score, min_length, max_answers):
+        posts_found = []
+        for term in search_terms:
+            if posts_found:
+                break
+            posts = self._api_search(term, limit=20, subreddit=sub)
+            if posts:
+                posts_found = posts
+
+        if not posts_found:
+            return
+
+        logger.info("  r/{}: {} posts found", sub, len(posts_found))
+
+        for post in posts_found[:5]:
             if len(results) >= max_answers:
                 break
 
-            # Try each search term until we find posts
-            posts_found = []
-            for term in search_terms:
-                if posts_found:
-                    break
-                posts = self._api_search(term, limit=20, subreddit=sub)
-                if posts:
-                    posts_found = posts
+            post_id = post.get("id", "")
+            post_title = post.get("title", "")
 
-            if not posts_found:
-                continue
+            comments = self._get_comments(post_id, sub, limit=30)
 
-            logger.info("  r/{}: {} posts found", sub, len(posts_found))
+            for item in comments:
+                comment_id = item.get("id", "")
+                if comment_id in seen_ids:
+                    continue
+                seen_ids.add(comment_id)
 
-            for post in posts_found[:5]:
-                if len(results) >= max_answers:
-                    break
+                body = item.get("body", "")
+                score = item.get("score", 0)
 
-                post_id = post.get("id", "")
-                post_title = post.get("title", "")
+                if len(body) < min_length:
+                    continue
+                if score < min_score:
+                    continue
+                if body in ["[deleted]", "[removed]"]:
+                    continue
 
-                comments = self._get_comments(post_id, sub, limit=30)
-
-                for item in comments:
-                    comment_id = item.get("id", "")
-                    if comment_id in seen_ids:
-                        continue
-                    seen_ids.add(comment_id)
-
-                    body = item.get("body", "")
-                    score = item.get("score", 0)
-
-                    if len(body) < min_length:
-                        continue
-                    if score < min_score:
-                        continue
-                    if body in ["[deleted]", "[removed]"]:
-                        continue
-
-                    results.append({
-                        "text": body,
-                        "score": score,
-                        "subreddit": sub,
-                        "post_title": post_title,
-                        "url": f"https://reddit.com/r/{sub}/comments/{post_id}",
-                        "created_utc": item.get("created_utc", 0),
-                        "comment_id": comment_id
-                    })
-
-        results.sort(key=lambda x: x['score'], reverse=True)
-        logger.info("Found {} answers for: '{}'", len(results), query[:50])
-        return results[:max_answers]
+                results.append({
+                    "text": body,
+                    "score": score,
+                    "subreddit": sub,
+                    "post_title": post_title,
+                    "url": f"https://reddit.com/r/{sub}/comments/{post_id}",
+                    "created_utc": item.get("created_utc", 0),
+                    "comment_id": comment_id
+                })
 
     def bulk_load(self, topics, max_per_topic=200, subreddits=None, min_score=3):
         logger.info("Bulk loading {} topics", len(topics))

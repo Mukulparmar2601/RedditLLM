@@ -2,7 +2,7 @@
 
 A RAG system that pulls answers from Reddit and combines them into a single response using a fine-tuned LLM. You ask a question, it searches Reddit via the Arctic Shift archive, finds the most relevant community answers, and synthesizes them into one coherent reply with source citations.
 
-[Trained LoRA Adapter](https://huggingface.co/Mukul2601/redditllm-mistral-lora)
+[Trained LoRA Adapter](https://huggingface.co/Mukul2601/redditllm-mistral-lora) | 
 
 ## What it does
 
