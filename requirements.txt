@@ -1,0 +1,21 @@
+notepad requirements.txt
+```
+```
+numpy==1.26.4
+transformers>=4.46.0
+accelerate==0.34.0
+peft==0.12.0
+bitsandbytes
+torch
+sentence-transformers==2.7.0
+qdrant-client==1.9.0
+rank_bm25==0.2.2
+fastapi>=0.124.1
+uvicorn>=0.34.0
+pydantic-settings>=2.10.1
+loguru
+requests
+gradio
+sentencepiece
+protobuf
+datasets
